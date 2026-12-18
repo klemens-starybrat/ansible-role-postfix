@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 galaxy_info:
-  author: klemens-st
+  author: klemens-starybrat
   description: Postfix for Debian/Ubuntu.
   role_name: postfix
 
