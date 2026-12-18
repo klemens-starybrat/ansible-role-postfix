@@ -55,7 +55,7 @@ Including an example of how to use your role (for instance, with variables passe
 
     - hosts: all
       roles:
-         - klemens-st.postfix
+         - klemens-starybrat.postfix
 
 License
 -------
