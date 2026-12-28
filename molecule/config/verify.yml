@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+- name: Verify
+  hosts: all
+  tasks:
+    - name: Read the Postfix configuration.
+      ansible.builtin.command: >-
+        postconf -h inet_interfaces inet_protocols disable_vrfy_command smtpd_tls_loglevel smtp_tls_loglevel
+        smtpd_tls_security_level smtp_tls_security_level message_size_limit smtpd_helo_required biff
+      changed_when: false
+      register: postfix_config
+    - name: The configuration has the expected values and Postfix accepts them.
+      ansible.builtin.assert:
+        that:
+          - postfix_config.stdout_lines == ['all', 'all', 'yes', '1', '1', 'may', 'may', '20480000', 'yes', 'no']
+          - postfix_config.stderr | length == 0
+    - name: Postfix responds and VRFY is disabled.
+      ansible.builtin.script:
+        cmd: ../resources/smtp_vrfy.py disabled
+        executable: python3
+      changed_when: false

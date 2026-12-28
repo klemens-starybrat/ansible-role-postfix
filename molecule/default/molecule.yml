@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# Shared by all scenarios, the others have a symlink to this file.
+driver:
+  name: docker
+platforms:
+  - &platform
+    name: postfix-${MOLECULE_SCENARIO_NAME}-noble
+    image: ubuntu:24.04
+    dockerfile: ../resources/Dockerfile.j2
+    # Recent systemd needs cgroup v2, so mount it if the host still uses v1.
+    command: >-
+      sh -c '[ -f /sys/fs/cgroup/cgroup.controllers ] ||
+      { umount -R /sys/fs/cgroup; mount -t cgroup2 cgroup2 /sys/fs/cgroup; };
+      exec /sbin/init'
+    override_command: true
+    privileged: true
+    cgroupns_mode: private
+    tmpfs:
+      - /run
+      - /tmp
+  - <<: *platform
+    name: postfix-${MOLECULE_SCENARIO_NAME}-resolute
+    image: ubuntu:26.04
+  - <<: *platform
+    name: postfix-${MOLECULE_SCENARIO_NAME}-trixie
+    image: debian:trixie
+provisioner:
+  name: ansible
+verifier:
+  name: ansible
+scenario:
+  test_sequence:
+    - dependency
+    - destroy
+    - create
+    - prepare
+    - converge
+    - idempotence
+    - verify
+    - destroy

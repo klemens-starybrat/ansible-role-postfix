@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# The idempotence step runs this again, so it also checks that the roles don't undo each other's changes.
+- name: Converge
+  hosts: all
+  roles:
+    - role: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
+      vars:
+        postfix_manage_config: true
+    - role: dovecotsasl

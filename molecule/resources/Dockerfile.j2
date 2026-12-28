@@ -1,0 +1,2 @@
+FROM {{ item.image }}
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y systemd systemd-sysv python3

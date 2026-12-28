@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+- name: Prepare
+  hosts: all
+  tasks:
+    - name: Update the apt cache.
+      ansible.builtin.apt:
+        update_cache: true

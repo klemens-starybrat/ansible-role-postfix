@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+- name: Verify
+  hosts: all
+  tasks:
+    - name: Postfix is enabled.
+      ansible.builtin.command: systemctl is-enabled postfix
+      changed_when: false
+    - name: Postfix responds and has its packaged configuration.
+      ansible.builtin.script:
+        cmd: ../resources/smtp_vrfy.py enabled
+        executable: python3
+      changed_when: false

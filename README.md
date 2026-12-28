@@ -29,14 +29,14 @@ By default Postfix configuration is left untouched, set to true to enable config
 ```yaml
 postfix_inet_interfaces: all
 postfix_inet_protocols: all
-postfix_disable_vrfy_command: yes
+postfix_disable_vrfy_command: 'yes'
 postfix_smtpd_tls_loglevel: 1
 postfix_smtp_tls_loglevel: 1
 postfix_smtpd_tls_security_level: may
 postfix_smtp_tls_security_level: may
 postfix_message_size_limit: 20480000
 ```
-These correspond to Postfix configuration parameters but are prefixed with `postfix_`.
+These correspond to Postfix configuration parameters but are prefixed with `postfix_`. Booleans are written as `yes` or `no`.
 
 ```yaml
 postfix_config_extra: []
@@ -56,6 +56,20 @@ Including an example of how to use your role (for instance, with variables passe
     - hosts: all
       roles:
          - klemens-starybrat.postfix
+
+Testing
+-------
+
+The tests use Molecule and need Docker and rsync. They run on Ubuntu 24.04, Ubuntu 26.04 and Debian 13 (Trixie).
+```sh
+pip install -r molecule/requirements.txt
+molecule test --all
+```
+- `default` applies the role with default variables.
+- `config` turns on `postfix_manage_config` and checks the resulting configuration.
+- `dovecotsasl` applies this role together with `klemens-starybrat.dovecotsasl` and logs in over SMTP.
+
+The containers run systemd and are privileged.
 
 License
 -------
