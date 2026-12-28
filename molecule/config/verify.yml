@@ -2,20 +2,64 @@
 ---
 - name: Verify
   hosts: all
+  vars:
+    role_path_under_test: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
   tasks:
-    - name: Read the Postfix configuration.
+    - name: Read main.cf.
       ansible.builtin.command: >-
-        postconf -h inet_interfaces inet_protocols disable_vrfy_command smtpd_tls_loglevel smtp_tls_loglevel
-        smtpd_tls_security_level smtp_tls_security_level message_size_limit smtpd_helo_required biff
+        postconf -h disable_vrfy_command smtpd_helo_required message_size_limit
+        smtpd_helo_restrictions smtpd_reject_footer
       changed_when: false
-      register: postfix_config
-    - name: The configuration has the expected values and Postfix accepts them.
+      register: main_cf
+    - name: Read master.cf.
+      ansible.builtin.shell: postconf -M submission/inet testpipe/unix | tr -s ' '; postconf -P submission/inet
+      changed_when: false
+      register: master_cf
+    - name: Settings and services have the expected values.
       ansible.builtin.assert:
         that:
-          - postfix_config.stdout_lines == ['all', 'all', 'yes', '1', '1', 'may', 'may', '20480000', 'yes', 'no']
-          - postfix_config.stderr | length == 0
+          - main_cf.stdout_lines == expected_main
+          - master_cf.stdout_lines[:2] | map('regex_replace', ' -o .*argv', ' argv') | map('regex_replace', ' -o .*', '') == expected_master
+          - "'submission/inet/smtpd_relay_restrictions = permit_sasl_authenticated, reject' in master_cf.stdout_lines"
+          - "'submission/inet/smtpd_tls_auth_only = yes' in master_cf.stdout_lines"
+          - master_cf.stdout_lines[1].endswith('-o syslog_name=postfix/testpipe flags=Rq user=nobody argv=/bin/true ${recipient}')
+      vars:
+        expected_main:
+          - 'yes'
+          - 'no'
+          - '20480000'
+          - permit_mynetworks, reject_invalid_helo_hostname
+          - See x=1 at $myhostname
+        expected_master:
+          - submission inet n - n - 5 smtpd
+          - testpipe unix - n n - - pipe argv=/bin/true ${recipient}
     - name: Postfix responds and VRFY is disabled.
       ansible.builtin.script:
         cmd: ../resources/smtp_vrfy.py disabled
         executable: python3
       changed_when: false
+    - name: Postfix listens on the submission port.
+      ansible.builtin.wait_for:
+        port: 587
+        timeout: 10
+
+    - name: Invalid input is rejected and check mode writes nothing.
+      ansible.builtin.include_tasks: rejected.yml
+
+    - name: Remove everything again.
+      ansible.builtin.include_role:
+        name: "{{ role_path_under_test }}"
+      vars:
+        postfix_main_absent:
+          - disable_vrfy_command
+          - smtpd_helo_required
+          - message_size_limit
+          - smtpd_helo_restrictions
+          - smtpd_reject_footer
+        postfix_master_absent: [submission/inet, testpipe/unix]
+    - name: The files are identical to the original ones, including permissions.
+      ansible.builtin.shell: >-
+        cmp /root/{{ item }} /etc/postfix/{{ item }} &&
+        test "$(stat -c '%a %U %G' /root/{{ item }})" = "$(stat -c '%a %U %G' /etc/postfix/{{ item }})"
+      changed_when: false
+      loop: [main.cf, master.cf]

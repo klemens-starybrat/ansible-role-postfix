@@ -1,1 +1,17 @@
-../resources/prepare.yml
+# SPDX-License-Identifier: BSD-3-Clause
+---
+- name: Prepare
+  ansible.builtin.import_playbook: ../resources/prepare.yml
+- name: Keep the original configuration
+  hosts: all
+  tasks:
+    - name: Install Postfix.
+      ansible.builtin.apt:
+        name: postfix
+    - name: Copy the original files.
+      ansible.builtin.copy:
+        src: /etc/postfix/{{ item }}
+        dest: /root/{{ item }}
+        remote_src: true
+        mode: preserve
+      loop: [main.cf, master.cf]

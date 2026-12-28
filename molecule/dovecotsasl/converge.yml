@@ -6,5 +6,7 @@
   roles:
     - role: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
       vars:
-        postfix_manage_config: true
+        postfix_main:
+          inet_interfaces: all
+          disable_vrfy_command: true
     - role: dovecotsasl

@@ -27,6 +27,9 @@ platforms:
     image: debian:trixie
 provisioner:
   name: ansible
+  env:
+    # The config scenario also calls the module directly.
+    ANSIBLE_LIBRARY: ${MOLECULE_PROJECT_DIRECTORY}/library
 verifier:
   name: ansible
 scenario:

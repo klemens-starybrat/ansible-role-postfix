@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# Logins on port 587 only, so dovecotsasl must not turn them on in main.cf.
+- name: Converge
+  hosts: all
+  roles:
+    - role: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
+      vars:
+        postfix_main:
+          inet_interfaces: all
+        postfix_master:
+          submission/inet:
+            command: smtpd
+            options:
+              syslog_name: postfix/submission
+              smtpd_tls_security_level: encrypt
+              smtpd_sasl_auth_enable: true
+              smtpd_sasl_type: dovecot
+              smtpd_sasl_path: private/auth
+              smtpd_relay_restrictions: [permit_sasl_authenticated, reject]
+    - role: dovecotsasl
+      vars:
+        dovecotsasl_postfix_config_enabled: false

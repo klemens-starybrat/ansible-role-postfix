@@ -23,6 +23,7 @@ jobs:
           - default
           - config
           - dovecotsasl
+          - submission
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
