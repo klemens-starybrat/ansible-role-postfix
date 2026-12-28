@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 ---
+# Postfix only accepts yes and no as booleans. With True it stops responding to SMTP connections.
 - name: Update Postfix configuration.
   ansible.builtin.lineinfile:
     dest: "{{ postfix_config_file }}"
-    line: "{{ item.name }} = {{ item.value }}"
+    line: "{{ item.name }} = {{ item.value | ternary('yes', 'no') if item.value is boolean else item.value }}"
     regexp: "^{{ item.name }} ="
     mode: 0644
   loop: "{{ postfix_config }}"
@@ -12,7 +13,7 @@
 - name: Configure additional parameters for Postfix.
   ansible.builtin.lineinfile:
     dest: "{{ postfix_config_file }}"
-    line: "{{ item.name }} = {{ item.value }}"
+    line: "{{ item.name }} = {{ item.value | ternary('yes', 'no') if item.value is boolean else item.value }}"
     regexp: "^{{ item.name }} ="
     mode: 0644
   loop: "{{ postfix_config_extra }}"

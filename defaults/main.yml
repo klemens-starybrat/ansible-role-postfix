@@ -9,7 +9,7 @@ postfix_service_enabled: true
 
 postfix_inet_interfaces: all
 postfix_inet_protocols: all
-postfix_disable_vrfy_command: yes
+postfix_disable_vrfy_command: 'yes'
 postfix_smtpd_tls_loglevel: 1
 postfix_smtp_tls_loglevel: 1
 postfix_smtpd_tls_security_level: may

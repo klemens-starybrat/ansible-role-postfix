@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+- name: dovecotsasl
+  src: https://github.com/klemens-starybrat/ansible-role-dovecotsasl
+  scm: git
+  version: master

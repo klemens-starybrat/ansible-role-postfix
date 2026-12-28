@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+- name: Converge
+  hosts: all
+  roles:
+    - role: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
+      vars:
+        postfix_manage_config: true
+        # A real boolean on purpose, the role has to write it as yes.
+        postfix_disable_vrfy_command: true
+        postfix_config_extra:
+          - name: smtpd_helo_required
+            value: true
+          - name: biff
+            value: 'no'
