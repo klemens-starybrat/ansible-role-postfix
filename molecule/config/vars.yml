@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# None of these are in the packaged files, so that removing them has to restore the files exactly.
+postfix_main:
+  disable_vrfy_command: true
+  smtpd_helo_required: false
+  message_size_limit: 20480000
+  smtpd_helo_restrictions: [permit_mynetworks, reject_invalid_helo_hostname]
+  # Spaces, an equals sign and a variable.
+  smtpd_reject_footer: 'See x=1 at $myhostname'
+postfix_master:
+  submission/inet:
+    command: smtpd
+    chroot: false
+    maxproc: 5
+    options:
+      syslog_name: postfix/submission
+      smtpd_tls_security_level: encrypt
+      smtpd_tls_auth_only: true
+      smtpd_relay_restrictions: [permit_sasl_authenticated, reject]
+  testpipe/unix:
+    command: pipe
+    unpriv: false
+    chroot: false
+    options:
+      syslog_name: postfix/testpipe
+    args: flags=Rq user=nobody argv=/bin/true ${recipient}

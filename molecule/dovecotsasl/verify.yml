@@ -17,7 +17,7 @@
         executable: python3
       changed_when: false
       loop:
-        - alice pw1 PLAIN 235
-        - alice pw1 LOGIN 235
-        - alice wrong PLAIN 535
-        - bob pw1 PLAIN 535
+        - 25 alice pw1 PLAIN 235
+        - 25 alice pw1 LOGIN 235
+        - 25 alice wrong PLAIN 535
+        - 25 bob pw1 PLAIN 535

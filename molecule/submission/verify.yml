@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+- name: Verify
+  hosts: all
+  tasks:
+    - name: Create users, only alice is in the smtp group.
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        groups: "{{ item.groups }}"
+        password: "{{ 'pw1' | password_hash('sha512', 'saltsalt') }}"
+      loop:
+        - { name: alice, groups: [smtp] }
+        - { name: bob, groups: [] }
+    - name: Only members of the smtp group can log in, and only over TLS.
+      ansible.builtin.script:
+        cmd: ../resources/smtp_auth.py {{ item }}
+        executable: python3
+      changed_when: false
+      loop:
+        - 587 alice pw1 PLAIN 235
+        - 587 alice pw1 LOGIN 235
+        - 587 alice wrong PLAIN 535
+        - 587 bob pw1 PLAIN 535
+    - name: Port 25 offers no logins, and port 587 doesn't relay without one.
+      ansible.builtin.script:
+        cmd: ../resources/smtp_no_login.py
+        executable: python3
+      changed_when: false

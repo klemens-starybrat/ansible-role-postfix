@@ -5,8 +5,13 @@
     name: postfix
     state: present
 
-- ansible.builtin.import_tasks: postfix_config.yml
-  when: postfix_manage_config
+- name: Configure Postfix.
+  postfix_config:
+    main: "{{ postfix_main }}"
+    main_absent: "{{ postfix_main_absent }}"
+    master: "{{ postfix_master }}"
+    master_absent: "{{ postfix_master_absent }}"
+  notify: restart postfix
 
 - name: Ensure postfix is started and enabled at boot.
   service:

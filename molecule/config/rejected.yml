@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+- name: Checksum the configuration.
+  ansible.builtin.command: sha256sum /etc/postfix/main.cf /etc/postfix/master.cf
+  changed_when: false
+  register: checksum_before
+
+- name: Change a setting and a service in check mode.
+  postfix_config:
+    main: { biff: 'yes' }
+    master: { submission/inet: { command: smtpd } }
+  check_mode: true
+  diff: true
+  register: check_mode
+- name: Both files are reported as changed.
+  ansible.builtin.assert:
+    that:
+      - check_mode is changed
+      - check_mode.files == ['main.cf', 'master.cf']
+      - check_mode.diff | length == 2
+
+# The valid setting must not be written either.
+- name: Try invalid input.
+  postfix_config:
+    main: "{{ { 'biff': 'yes' } | combine(item.main | default({})) }}"
+    master: "{{ item.master | default({}) }}"
+    master_absent: "{{ item.master_absent | default([]) }}"
+  register: invalid
+  failed_when: invalid is not failed or item.error not in (invalid.msg ~ invalid.stderr | default(''))
+  loop:
+    - { error: invalid chroot field, master: { a/inet: { command: smtpd, chroot: maybe } } }
+    - { error: 'unknown keys: chrooted', master: { a/inet: { command: smtpd, chrooted: true } } }
+    - { error: command is required, master: { a/inet: { options: {} } } }
+    - { error: not a valid service, master: { submission: { command: smtpd } } }
+    - { error: Both set and removed, master: { a/inet: { command: smtpd } }, master_absent: [a/inet] }
+    - { error: single line, main: { myorigin: "a\nb" } }
+    - { error: not a valid parameter name, main: { 'my origin': a } }
+  loop_control:
+    label: "{{ item.error }}"
+
+- name: Set a misspelled parameter in check mode.
+  postfix_config:
+    main: { relayhots: a }
+  check_mode: true
+  register: misspelled
+- name: The misspelled parameter causes a warning.
+  ansible.builtin.assert:
+    that: misspelled.warnings | select('search', 'relayhots') | length == 1
+
+- name: Checksum the configuration again.
+  ansible.builtin.command: sha256sum /etc/postfix/main.cf /etc/postfix/master.cf
+  changed_when: false
+  register: checksum_after
+- name: The configuration is unchanged.
+  ansible.builtin.assert:
+    that: checksum_before.stdout == checksum_after.stdout
