@@ -13,23 +13,5 @@ on:
 permissions:
   contents: read
 jobs:
-  molecule:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        scenario:
-          - default
-          - config
-          - dovecotsasl
-          - submission
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-      - run: pip install -r molecule/requirements.txt
-      - run: molecule test -s ${{ matrix.scenario }}
-        env:
-          ANSIBLE_FORCE_COLOR: '1'
+  ci:
+    uses: klemens-starybrat/ansible-role-ci/.github/workflows/molecule.yml@c366373d5535cc0a7c7bcb28dc9d5e5104fa9afd

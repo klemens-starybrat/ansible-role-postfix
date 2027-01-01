@@ -88,7 +88,7 @@ Testing
 
 The tests use Molecule and need Docker and rsync. They run on Ubuntu 24.04, Ubuntu 26.04 and Debian 13 (Trixie).
 ```sh
-pip install -r molecule/requirements.txt
+pip install -r https://raw.githubusercontent.com/klemens-starybrat/ansible-role-ci/main/requirements.txt
 molecule test --all
 ```
 - `default` applies the role with default variables.
