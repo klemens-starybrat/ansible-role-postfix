@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# Molecule installs this role for the tests, it isn't there when linting.
+mock_roles:
+  - dovecotsasl
