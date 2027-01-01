@@ -1,19 +1,20 @@
 # SPDX-License-Identifier: BSD-3-Clause
 galaxy_info:
   author: klemens-starybrat
-  description: Postfix for Debian/Ubuntu.
+  description: Installs Postfix and manages individual settings in main.cf and master.cf on Debian/Ubuntu.
   role_name: postfix
 
-  license: license (BSD-3-Clause)
+  license: BSD-3-Clause
 
-  min_ansible_version: '2.10'
+  min_ansible_version: '2.16'
   platforms:
     - name: Debian
       versions:
-        - all
+        - trixie
     - name: Ubuntu
       versions:
-        - all
+        - noble
+        - resolute
 
   galaxy_tags:
     - mail
