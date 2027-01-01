@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+name: Galaxy
+on:
+  # Publishing a GitHub release with a new tag also pushes the tag.
+  push:
+    tags:
+      - '*'
+  # Repeats the import, for example after an outage of Galaxy.
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    uses: klemens-starybrat/ansible-role-ci/.github/workflows/galaxy.yml@c366373d5535cc0a7c7bcb28dc9d5e5104fa9afd
+    secrets:
+      galaxy_api_key: ${{ secrets.GALAXY_API_KEY }}
