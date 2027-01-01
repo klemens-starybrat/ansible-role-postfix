@@ -12,6 +12,6 @@ permissions:
   contents: read
 jobs:
   import:
-    uses: klemens-starybrat/ansible-role-ci/.github/workflows/galaxy.yml@c366373d5535cc0a7c7bcb28dc9d5e5104fa9afd
+    uses: klemens-starybrat/ansible-role-ci/.github/workflows/galaxy.yml@e0d69c0ece08533b43b2904d71cc243bd89fb8a3
     secrets:
       galaxy_api_key: ${{ secrets.GALAXY_API_KEY }}
