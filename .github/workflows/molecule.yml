@@ -15,3 +15,5 @@ permissions:
 jobs:
   ci:
     uses: klemens-starybrat/ansible-role-ci/.github/workflows/molecule.yml@c366373d5535cc0a7c7bcb28dc9d5e5104fa9afd
+    with:
+      lint: true

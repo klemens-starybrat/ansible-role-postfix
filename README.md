@@ -1,12 +1,12 @@
-Role Name
-=========
+Ansible role: Postfix
+=====================
 
-An Ansible role that installs Postfix with basic configuration on Debian based systems.
+An Ansible role that installs Postfix on Debian/Ubuntu and manages individual settings in `main.cf` and `master.cf`.
 
 Requirements
 ------------
 
-None
+ansible-core 2.16 or newer. Tested on Ubuntu 24.04, Ubuntu 26.04 and Debian 13 Trixie.
 
 Role Variables
 --------------
@@ -101,7 +101,7 @@ The containers run systemd and are privileged.
 License
 -------
 
-BSD
+BSD-3-Clause
 
 Author Information
 ------------------

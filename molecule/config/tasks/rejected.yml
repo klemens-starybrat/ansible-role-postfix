@@ -11,18 +11,18 @@
     master: { submission/inet: { command: smtpd } }
   check_mode: true
   diff: true
-  register: check_mode
+  register: in_check_mode
 - name: Both files are reported as changed.
   ansible.builtin.assert:
     that:
-      - check_mode is changed
-      - check_mode.files == ['main.cf', 'master.cf']
-      - check_mode.diff | length == 2
+      - in_check_mode is changed
+      - in_check_mode.files == ['main.cf', 'master.cf']
+      - in_check_mode.diff | length == 2
 
 # The valid setting must not be written either.
 - name: Try invalid input.
   postfix_config:
-    main: "{{ { 'biff': 'yes' } | combine(item.main | default({})) }}"
+    main: "{{ {'biff': 'yes'} | combine(item.main | default({})) }}"
     master: "{{ item.master | default({}) }}"
     master_absent: "{{ item.master_absent | default([]) }}"
   register: invalid

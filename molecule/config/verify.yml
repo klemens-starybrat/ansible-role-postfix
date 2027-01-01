@@ -12,7 +12,12 @@
       changed_when: false
       register: main_cf
     - name: Read master.cf.
-      ansible.builtin.shell: postconf -M submission/inet testpipe/unix | tr -s ' '; postconf -P submission/inet
+      ansible.builtin.shell:
+        cmd: |
+          set -euo pipefail
+          postconf -M submission/inet testpipe/unix | tr -s ' '
+          postconf -P submission/inet
+        executable: /bin/bash
       changed_when: false
       register: master_cf
     - name: Settings and services have the expected values.
@@ -44,7 +49,7 @@
         timeout: 10
 
     - name: Invalid input is rejected and check mode writes nothing.
-      ansible.builtin.include_tasks: rejected.yml
+      ansible.builtin.include_tasks: tasks/rejected.yml
 
     - name: Remove everything again.
       ansible.builtin.include_role:
